@@ -1,12 +1,12 @@
 # SMART Patient App
 
-A patient-facing SMART on FHIR app for GitHub Pages. The patient signs in against the SMART Health IT R4 sandbox. The app shows the patient's details and their most recent height, blood pressure, HDL, and LDL.
+A patient-facing SMART on FHIR app for GitHub Pages. The patient signs in against the SMART Health IT R4 sandbox. The app builds an International Patient Summary from that record and can create a SMART Health Link for it.
 
 ## Files
 
 | File | Purpose |
 | --- | --- |
-| `index.html` | App home and OAuth redirect target. Shows the patient's details and recent results (height, blood pressure, HDL, LDL). |
+| `index.html` | App home and OAuth redirect target. Shows the patient's details, recent results (height, blood pressure, HDL, LDL), an International Patient Summary, and can create a SMART Health Link. |
 | `launch.html` | Patient standalone launch. Calls `FHIR.oauth2.authorize()`. |
 | `health.html` | Static hosting smoke check. |
 | `.nojekyll` | Serves the files as-is on GitHub Pages. |
@@ -16,7 +16,7 @@ A patient-facing SMART on FHIR app for GitHub Pages. The patient signs in agains
 
 1. Put these files, including `.nojekyll`, at the root of a GitHub project repository and push them to `main`.
 2. In **Settings → Pages → Build and deployment**, select **Deploy from a branch**, then **main** and **/(root)**. Save.
-3. After deployment, open `launch.html` and sign in as a patient. The app opens `index.html` and shows your details and recent results.
+3. After deployment, open `launch.html` and sign in as a patient. The app opens `index.html` and shows the summary sections. **Create health link** encrypts the summary, hosts it on the public [SHL demo API](https://api.vaxx.link), and shows a QR code you can scan right away.
 
 | Page | Default GitHub Pages URL |
 | --- | --- |
@@ -28,4 +28,4 @@ These URLs assume a project site with the default domain. A repository named `<o
 
 ## Patient sign-in
 
-`launch.html` starts a standalone launch at the [SMART Health IT R4 sandbox](https://launch.smarthealthit.org/). The scope is `launch/patient openid fhirUser patient/Patient.read patient/Observation.read`. After a scope change, sign out and sign in again or the new read is rejected. **Recent results** searches Observation for the signed-in patient by LOINC code (height `8302-2`, blood pressure panel `85354-9` or systolic `8480-6` / diastolic `8462-4`, HDL `2085-9`, LDL `13457-7`) and shows the newest value for each. [HL7 SMART App Launch](https://hl7.org/fhir/smart-app-launch/app-launch.html)
+`launch.html` starts a standalone launch at the [SMART Health IT R4 sandbox](https://launch.smarthealthit.org/). The scope is built from the `READS` list in `launch.html`: `launch/patient` plus read-only access to Patient, Observation, Condition, AllergyIntolerance, MedicationRequest, and Immunization. After a scope change, sign out and sign in again. **Recent results** searches Observation for the signed-in patient by LOINC code (height `8302-2`, blood pressure panel `85354-9` or systolic `8480-6` / diastolic `8462-4`, HDL `2085-9`, LDL `13457-7`) and shows the newest value for each. The sandbox does not implement `Patient/$summary`, so `index.html` assembles the [International Patient Summary](https://hl7.org/fhir/uv/ips/) in the browser. **Create health link** encrypts that document and hosts it on the public [SHL demo API](https://api.vaxx.link), then builds a [SMART Health Link](https://hl7.org/fhir/uv/smart-health-cards-and-links/links-specification.html) you can scan in the [viewer](https://viewer.tcpdev.org/). [HL7 SMART App Launch](https://hl7.org/fhir/smart-app-launch/app-launch.html)
